@@ -12,6 +12,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copiar el código fuente
 COPY . .
 
+<<<<<<< HEAD
+=======
+ENV PYTHONPATH=/app
+
+>>>>>>> local-work
 # Crear directorio para datos
 RUN mkdir -p /app/data
 

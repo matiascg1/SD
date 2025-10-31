@@ -1,6 +1,66 @@
+<<<<<<< HEAD
 version: '3.8'
 
 services:
+=======
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: yahoo_zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - yahoo_network
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: yahoo_kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_RETENTION_HOURS: 168
+    networks:
+      - yahoo_network
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: yahoo_kafka_ui
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - yahoo_network
+
+>>>>>>> local-work
   redis:
     image: redis:7-alpine
     container_name: yahoo_redis
@@ -17,6 +77,137 @@ services:
       timeout: 5s
       retries: 5
 
+<<<<<<< HEAD
+=======
+  traffic-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile.traffic
+    container_name: yahoo_traffic_generator
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./.env:/app/.env
+    environment:
+      - PYTHONPATH=/app
+      - CACHE_HOST=redis
+      - CACHE_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - yahoo_network
+
+  llm-consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile.llm_consumer
+    container_name: yahoo_llm_consumer
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./.env:/app/.env
+    environment:
+      - PYTHONPATH=/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - yahoo_network
+
+  retry-consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile.retry_consumer
+    container_name: yahoo_retry_consumer
+    depends_on:
+      kafka:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./.env:/app/.env
+    environment:
+      - PYTHONPATH=/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    networks:
+      - yahoo_network
+
+  storage-consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile.storage_consumer
+    container_name: yahoo_storage_consumer
+    depends_on:
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./.env:/app/.env
+      - ./reports:/app/reports
+      - ./scripts:/app/scripts
+    environment:
+      - PYTHONPATH=/app
+      - CACHE_HOST=redis
+      - CACHE_PORT=6379
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    networks:
+      - yahoo_network
+
+  flink-jobmanager:
+    image: flink:1.18-scala_2.12-java11
+    container_name: yahoo_flink_jobmanager
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    environment:
+      FLINK_PROPERTIES: "jobmanager.rpc.address: flink-jobmanager\ntaskmanager.numberOfTaskSlots: 2"
+    networks:
+      - yahoo_network
+
+  flink-taskmanager:
+    image: flink:1.18-scala_2.12-java11
+    container_name: yahoo_flink_taskmanager
+    depends_on:
+      - flink-jobmanager
+    command: taskmanager
+    environment:
+      FLINK_PROPERTIES: "jobmanager.rpc.address: flink-jobmanager\ntaskmanager.numberOfTaskSlots: 2"
+    networks:
+      - yahoo_network
+
+  flink-quality-processor:
+    build:
+      context: .
+      dockerfile: Dockerfile.flink
+    container_name: flink-quality-processor
+    depends_on:
+      - kafka
+      - flink-jobmanager
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./.env:/app/.env
+    environment:
+      - PYTHONPATH=/app
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+    networks:
+      - yahoo_network
+
+>>>>>>> local-work
   app:
     build: .
     container_name: yahoo_app
@@ -29,6 +220,10 @@ services:
       - ./config:/app/config
       - ./.env:/app/.env
     environment:
+<<<<<<< HEAD
+=======
+      - PYTHONPATH=/app
+>>>>>>> local-work
       - CACHE_HOST=redis
       - CACHE_PORT=6379
     extra_hosts:
@@ -37,6 +232,11 @@ services:
       - yahoo_network
     stdin_open: true
     tty: true
+<<<<<<< HEAD
+=======
+    profiles:
+      - legacy
+>>>>>>> local-work
 
 volumes:
   redis_data:
