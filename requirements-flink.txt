@@ -1,0 +1,24 @@
+# Core dependencies for Flink processor
+pandas>=1.0.0,<2.4.0
+numpy>=1.18.0,<2.3.0
+scikit-learn>=0.22.0,<1.8.0
+python-dotenv>=0.15.0
+
+# Redis
+redis>=3.5.3,<8.0.0
+
+# Configuration
+pyyaml>=5.4.0
+
+# Kafka client for Python
+kafka-python>=2.0.2
+
+# Apache Flink Python API - compatible with Flink 1.18
+apache-flink-libraries==1.18.1
+
+# Text processing for scoring
+fuzzywuzzy
+python-Levenshtein
+
+# Async support
+aioredis>=2.0.0

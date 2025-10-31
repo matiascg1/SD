@@ -1,0 +1,48 @@
+{
+  "timestamp": "2025-10-30T21:45:21.593478",
+  "basic_stats": {
+    "total_questions": 0,
+    "total_attempts": 0,
+    "avg_attempts_per_question": 0,
+    "decisions": {},
+    "errors": {}
+  },
+  "quality_metrics": {
+    "overall": {
+      "avg_score": null,
+      "min_score": null,
+      "max_score": null,
+      "total": 0
+    },
+    "by_attempt": [],
+    "distribution": []
+  },
+  "latency_metrics": {
+    "overall": {
+      "avg_llm": null,
+      "avg_quality": null,
+      "avg_e2e": null,
+      "min_e2e": null,
+      "max_e2e": null
+    },
+    "by_attempt": []
+  },
+  "retry_effectiveness": {
+    "improvement": {
+      "total_retried": 0,
+      "improved": null,
+      "avg_first_score": null,
+      "avg_final_score": null
+    },
+    "recovery_by_error": []
+  },
+  "feedback_loop": {
+    "regenerated_count": 0,
+    "score_progression": [],
+    "computational_cost": {
+      "total_attempts": 0,
+      "unique_questions": 0,
+      "avg_attempts": null
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "timestamp": "2025-10-31T01:58:23.849416",
+  "basic_stats": {
+    "total": 28,
+    "accepted": 28,
+    "regenerated": 0,
+    "errors": 0,
+    "avg_score": 0.3734,
+    "avg_score_accepted": 0.3734,
+    "acceptance_rate": 100.0
+  },
+  "retry_stats": {
+    "attempts_distribution": {
+      "0": 28
+    },
+    "questions_with_retries": 0
+  },
+  "error_stats": {
+    "error_types": {}
+  },
+  "score_distribution": {
+    "min": 0.3012,
+    "max": 0.5698,
+    "p25": 0.3203,
+    "p50": 0.3656,
+    "p75": 0.4423,
+    "p90": 0.4695,
+    "p95": 0.4908,
+    "p99": 0.5698
+  },
+  "latency_stats": {
+    "avg_llm_ms": 2175572.3,
+    "avg_quality_ms": 1143214.55,
+    "avg_e2e_ms": 3318786.85
+  }
+}

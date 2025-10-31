@@ -1,0 +1,49 @@
+# Core dependencies
+pandas>=1.0.0,<2.4.0
+numpy>=1.18.0,<2.3.0
+scikit-learn>=0.22.0,<1.8.0
+python-dotenv>=0.15.0
+
+# Redis
+redis>=3.5.3,<8.0.0
+
+# LLM Providers
+google-generativeai>=0.3.0
+ollama>=0.1.0
+groq>=0.4.0
+
+# Web framework (if needed)
+Flask>=2.0.0
+gunicorn>=20.0.0
+
+# Text processing
+fuzzywuzzy
+python-Levenshtein
+
+# Configuration
+pyyaml>=5.4.0
+
+# Visualization
+matplotlib>=3.3.0,<4.0.0
+seaborn>=0.11.0
+
+# Kafka
+kafka-python>=2.0.2
+aiokafka>=0.8.0
+
+# Flink - apache-flink includes PyFlink API
+apache-flink>=1.18.0,<2.0.0
+
+# Async support
+aioredis>=2.0.0
+
+# Database - sqlite3 is built into Python, no need to install
+
+# Logging and monitoring
+structlog
+prometheus-client
+
+# Development and testing
+pytest>=6.0.0
+pytest-asyncio
+pytest-mock

@@ -1,0 +1,32 @@
+# Dockerfile.flink
+FROM flink:1.18-scala_2.12-java11
+
+# --- Sistema base + Python ---
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    ca-certificates \
+    wget \
+ && rm -rf /var/lib/apt/lists/*
+
+# Asegura que "python" apunte a python3
+RUN ln -s /usr/bin/python3 /usr/bin/python || true
+
+WORKDIR /app
+
+COPY requirements-flink.txt .
+COPY src/ ./src/
+COPY config/ ./config/
+
+RUN pip3 install --no-cache-dir -r requirements-flink.txt
+
+# Variables de entorno para PyFlink
+ENV PYTHONPATH=/app
+ENV PYFLINK_PYTHON=python3
+
+# --- Conector Kafka compatible con Flink 1.18 ---
+RUN wget -q -P /opt/flink/lib/ \
+  https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka/3.0.2-1.18/flink-sql-connector-kafka-3.0.2-1.18.jar
+
+# --- Comando por defecto (ajústalo si tu main es otro) ---
+CMD ["python3", "-u", "src/flink_quality_processor.py"]
